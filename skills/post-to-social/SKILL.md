@@ -1,6 +1,6 @@
 ---
 name: post-to-social
-description: Post JamFrame renders to the user's connected social accounts (for example LinkedIn and Bluesky, and Instagram, Facebook, X, TikTok and more through Buffer), now, at a set time or as a draft, check each account's result, and report how posts performed. Use when the user asks to publish, schedule or draft a social post with a JamFrame template, render or media URLs, or asks how their posts did.
+description: Post JamFrame renders to the user's connected social accounts (LinkedIn, Bluesky, Instagram, Facebook Pages, YouTube, X and Pinterest directly, and TikTok, Threads and more through Buffer), now, at a set time or as a draft, check each account's result, and report how posts performed. Use when the user asks to publish, schedule or draft a social post with a JamFrame template, render or media URLs, or asks how their posts did.
 license: MIT
 compatibility: Needs the JamFrame MCP server (https://app.jamframe.com/mcp) connected to the agent.
 metadata:
@@ -24,9 +24,9 @@ JamFrame posts to social accounts the user connected in the JamFrame app. These 
 ## Post
 
 - Call `publish_post` with `accountIds`, `caption` and the media. Add `scheduledAt` (ISO 8601; without an offset it is read in `timezone`, such as `Europe/Paris`) to schedule it, or `draft: true` to save it in the app without posting.
-- Platform options go in `options`, for example `{"linkedin": {"firstComment": "…"}}` or `{"youtube": {"title": "…", "privacy": "unlisted"}}`. TikTok needs `privacyLevel`; ask the user which one.
+- Platform options go in `options`, for example `{"linkedin": {"firstComment": "…"}}` or `{"youtube": {"title": "…", "privacy": "unlisted"}}`. A TikTok account connected directly needs `privacyLevel`; ask the user which one.
 - Every account is checked first. If any account can't take the post, nothing is posted and the answer lists every problem: relay them and suggest the fix (for example `format: "jpeg"` for Instagram, or a shorter caption for X).
-- Each account a post goes to uses the organization's posting credits (shared by all its workspaces); rendering a template as part of the post costs the usual render credits.
+- Each account a post goes to uses the organization's posting credits (shared by all its workspaces): 1, or 10 for X (50 when the text has a link; posting to X is on paid plans). Rendering a template as part of the post costs the usual render credits.
 
 ## After posting
 
