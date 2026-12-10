@@ -25,6 +25,7 @@ JamFrame renders designs the user made once (templates) with new values. Every t
   - `pdf`: one file with every page.
   - `mp4`: one video, the pages playing as scenes. Suggest it for animated templates.
 - Modification keys: `title` sets every layer with that key; `page2@title` only page 2; `title.color`, `title.fontSize` or `badge.hidden` override a style; `audio` replaces a video's soundtrack (MP4 and WebM) and `audio.volume` (0–1) sets its volume. A video template with a voiceover script lists a `voiceover` parameter: the script already says the values you send, so leave it out to keep it; send `voiceover` (one paragraph per page, `{{keys}}` filled from the same values) only to replace it, and `voiceover.voice` to pick another voice.
+- A `table` parameter (an invoice's items, or a repeating group with `"repeat": true`, drawn once per item) takes one row or item per line, cells split by `|` in the order of its `columns`. An image key's `.autoCrop` (`{"photo.autoCrop": true}`) crops that picture around its faces and main subject, for free.
 - `includePages` renders only some pages, `scale` (1–3) sharpens images, `quality` (1–100) sets JPEG and WebP compression.
 - Keys that match nothing come back in `warnings`; mention them so the user can fix a typo.
 - Give the user the URLs and the credits used.
