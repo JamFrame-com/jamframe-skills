@@ -32,7 +32,13 @@ JamFrame renders designs the user made once (templates) with new values. Every t
 
 ## Videos that take longer
 
-An MP4 that takes more than about a minute comes back with `status` `queued` or `running` and a `jobId`. Call `get_render_job` with it every 15–30 seconds until `status` is `succeeded` (then give the URL and `duration`) or `failed` (then give the `error`; a failed render costs nothing).
+An MP4 that takes more than about a minute comes back with `status` `queued` or `running` and a `jobId`. Call `get_render_job` with it right away, in the same answer: it waits up to 100 seconds for the video to finish. Call it again while `status` is still `queued` or `running`, up to three times in all. Then:
+
+- `succeeded`: give the URL and `duration`.
+- `failed`: give the `error` (a failed render costs nothing).
+- `canceled`: the job was canceled and nothing was charged.
+- Still `queued` or `running` after three calls: tell the user the video is still rendering, give them the render log link from the `note`, and say they can ask you to check again in a minute or two.
+- Any other status: tell the user what it says instead of checking again.
 
 ## Brand assets
 
