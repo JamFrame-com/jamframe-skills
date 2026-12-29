@@ -9,9 +9,9 @@ JamFrame turns one design into every post, flyer and video. Design a template on
 | Skill | What it does |
 | --- | --- |
 | [render-templates](skills/render-templates/SKILL.md) | Find a template, see which values it takes, and render it as PNG, JPEG, WebP, PDF or MP4 |
-| [design-templates](skills/design-templates/SKILL.md) | Design a new template from a description, or change one, with JamFrame's AI design agent and your brand kit |
-| [post-to-social](skills/post-to-social/SKILL.md) | Post renders to your connected social accounts, now, scheduled or as drafts, and see how posts did |
-| [run-workflows](skills/run-workflows/SKILL.md) | Run a workflow (a render for each row of a sheet, file, Airtable table or webhook) and report each row |
+| [design-templates](skills/design-templates/SKILL.md) | Design a new template from a description with JamFrame's AI design agent and your brand kit, or change one: small changes directly, bigger ones with the agent |
+| [post-to-social](skills/post-to-social/SKILL.md) | Post renders to your connected social accounts, now, scheduled or as drafts, cancel scheduled ones, and see how posts did |
+| [run-workflows](skills/run-workflows/SKILL.md) | Build, change and run a workflow (a render for each row of a sheet, file, Airtable table or webhook) and report each row |
 
 ## 1. Connect the MCP server
 

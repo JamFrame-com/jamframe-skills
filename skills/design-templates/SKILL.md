@@ -1,6 +1,6 @@
 ---
 name: design-templates
-description: Design a new JamFrame template from a description, or change an existing one from a plain-language instruction, with JamFrame's AI design agent, using the workspace's brand colours, fonts and logo. Use when the user wants a new template (a social post, carousel, story, thumbnail, document or animated video) or wants one restyled, resized, rewritten, extended with slides or animated.
+description: Design a new JamFrame template from a description with JamFrame's AI design agent, using the workspace's brand colours, fonts and logo, or change an existing one, with small changes (a text, colour, font, picture, size or position) made directly and a restyle or resize made by the design agent. Use when the user wants a new template (a social post, carousel, story, thumbnail, document or animated video) or wants a saved one edited, restyled, resized, rewritten, extended with slides or animated.
 license: MIT
 compatibility: Needs the JamFrame MCP server (https://app.jamframe.com/mcp) connected to the agent.
 metadata:
@@ -24,7 +24,28 @@ JamFrame's design agent lays out text, shapes and the user's own images (brand l
 
 ## Change a template
 
-- Call `edit_template` with the `templateId` and an `instruction` ("make the headline bigger and use our brand colours", "turn it into a 5-slide carousel", "animate it as a video"). `page` says which page the instruction is about.
+First pick the tool:
+
+| The user wants | Tool | AI credits |
+| --- | --- | --- |
+| New values in one file, with the template left as it is | `render_template` with `modifications` (the render-templates skill) | none |
+| A change you can name yourself: a text, colour, font, picture, size or position, a table's rows, a layer added, hidden or deleted | `get_template_layers`, then `update_template_layers` | none |
+| A design decision: a restyle, another page size, more slides, an animation | `edit_template` | 10–30 |
+
+### Small changes: update_template_layers
+
+1. `get_template_layers` with the `templateId` lists each page's layers, bottom to top, with their `id` and settings. Find the layer by its text, name or type. If several could match, ask.
+2. Send everything the user asked for in one `update_template_layers` call. `changes` is a list, made in order: `{"action": "update", "layerId": "…", "set": {"content": "Winter sale", "color": "#e11d48"}}`. The other actions are `add`, `delete`, `reorder` and `page` (a page's background, name and video settings).
+   - Change only what was asked. Colours are hex. A picture's `src` is the `url` of a file in the brand library (`list_brand_assets`, or upload it first).
+   - A table's `rows` and `columns` replace all of them, so send every one that should stay.
+   - Leave `paramKey` alone, and don't delete a layer that has one, unless the user asks: renders that fill it by that key would stop working.
+3. It is all or nothing: if one change can't be made, nothing is saved and the error says why. Fix that change and send all of them again.
+4. It saves over the workspace template (the design from before stays in the template's version history in the app). Pass `saveAsCopy: true` to keep the original as it is. A library template is always saved as a copy: use the new `id` in the answer from then on.
+5. Read `notes`: they say what is worth a look, such as a text that probably no longer fits. Fix it or tell the user. To show the result, render it (render credits).
+
+### Bigger changes: edit_template
+
+- Call `edit_template` with the `templateId` and an `instruction` ("restyle it in our brand colours", "turn it into a 5-slide carousel", "animate it as a video"). `page` says which page the instruction is about.
 - It saves over the workspace template. Unless the user clearly wants the original replaced, confirm first or pass `saveAsCopy: true`. Library templates are always saved as a copy.
 - It takes 10–30 AI credits. Parameter keys stay the same unless the instruction is about them.
 
