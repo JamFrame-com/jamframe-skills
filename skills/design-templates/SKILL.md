@@ -1,6 +1,6 @@
 ---
 name: design-templates
-description: Design a new JamFrame template from a description with JamFrame's AI design agent, using the workspace's brand colours, fonts and logo, or change an existing one, with small changes (a text, colour, font, picture, size or position) made directly and a restyle or resize made by the design agent. Use when the user wants a new template (a social post, carousel, story, thumbnail, document or animated video) or wants a saved one edited, restyled, resized, rewritten, extended with slides or animated.
+description: Design a new JamFrame template from a description with JamFrame's AI design agent, using the workspace's brand colours, fonts and logo, or change an existing one, with small changes (a text, colour, font, picture, size or position) made directly and a restyle or resize made by the design agent. Use when the user wants a new template (a social post, carousel, story, thumbnail, document or animated video) or wants a saved one edited, restyled, resized, rewritten, extended with slides or animated, or wants templates copied, renamed, put in folders or deleted.
 license: MIT
 compatibility: Needs the JamFrame MCP server (https://app.jamframe.com/mcp) connected to the agent.
 metadata:
@@ -17,7 +17,7 @@ JamFrame's design agent lays out text, shapes and the user's own images (brand l
 1. Call `generate_template` with a `prompt` that says what it's for, the content and the style, for example "Instagram post announcing our summer sale, 30% off, bold and playful".
    - `size`: a preset id such as `instagram-post`, `instagram-story`, `linkedin-post`, `youtube-thumbnail` or `a4-portrait`, or `WIDTHxHEIGHT`. The default is 1080x1350.
    - `pages` for a carousel, `video: true` for an animated template (render it as `mp4`).
-   - `brand`: the workspace's brand library is used by default; pass `false` for none, or explicit `colors`, `fonts` and `logo`.
+   - `brand`: the workspace's brand library is used by default (empty? `import_brand_from_website` fills it from the user's own website); pass `false` for none, or explicit `colors`, `fonts` and `logo`.
    - `referenceImageUrl`: a public image to recreate or take inspiration from, only when the user gives one.
 2. It takes 15–30 AI credits and up to about 100 seconds. If the answer has a `jobId` instead of a template, call `generate_template` again with only that `jobId`.
 3. Tell the user the template's name, its parameters (the values they can change when rendering), the AI credits used, and the editor link. To get files, render it with `render_template`.
@@ -49,7 +49,13 @@ First pick the tool:
 - It saves over the workspace template. Unless the user clearly wants the original replaced, confirm first or pass `saveAsCopy: true`. Library templates are always saved as a copy.
 - It takes 10–30 AI credits. Parameter keys stay the same unless the instruction is about them.
 
+## Copy, rename, file and delete
+
+- `duplicate_template` copies a template, the user's own or a library one.
+- `update_template_details` renames one of the workspace's templates or moves it to a `folder` by name (`null` takes it out; `createFolder: true` makes a new folder).
+- `delete_template` deletes one for good, with its versions and public links. Name the template and get the user's OK first. If something still uses it, the answer says what: tell the user, and pass `evenIfInUse: true` only when they still want it gone.
+
 ## What these tools don't do
 
-- They don't delete templates or change plans and billing; the user does those in the JamFrame app.
+- They don't change plans and billing; the user does that in the JamFrame app.
 - They don't make photos or illustrations from a prompt. When the user only wants a picture, don't call them. If they want a post or banner around a picture, offer a design with a photo slot they can fill.

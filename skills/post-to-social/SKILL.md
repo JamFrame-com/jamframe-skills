@@ -1,6 +1,6 @@
 ---
 name: post-to-social
-description: Post JamFrame renders to the user's connected social accounts (LinkedIn, Bluesky, Instagram, Facebook Pages, Threads, YouTube, X and Pinterest directly, and TikTok and more through Buffer), now, at a set time or as a draft, check each account's result, list or cancel posts that haven't gone out, and report how posts performed. Use when the user asks to publish, schedule or draft a social post with a JamFrame template, render or media URLs, to see or cancel scheduled posts, or asks how their posts did.
+description: Post JamFrame renders to the user's connected social accounts (LinkedIn, Bluesky, Instagram, Facebook Pages, Threads, YouTube, X and Pinterest directly, and TikTok and more through Buffer), now, at a set time or as a draft, check each account's result, list, change or cancel posts that haven't gone out, and report how posts performed. Use when the user asks to publish, schedule or draft a social post with a JamFrame template, render or media URLs, to see, move, change or cancel scheduled posts, or asks how their posts did.
 license: MIT
 compatibility: Needs the JamFrame MCP server (https://app.jamframe.com/mcp) connected to the agent.
 metadata:
@@ -30,11 +30,12 @@ JamFrame posts to social accounts the user connected in the JamFrame app. These 
 
 ## After posting
 
-Posting is asynchronous. `get_social_post` with the `postId` shows each account as `queued`, `rendering`, `publishing`, `published` (with its link) or `failed` (with the reason). One account failing doesn't stop the others. Retrying a failed post, or changing a scheduled one, is done in the JamFrame app.
+Posting is asynchronous. `get_social_post` with the `postId` shows each account as `queued`, `rendering`, `publishing`, `published` (with its link) or `failed` (with the reason). One account failing doesn't stop the others. Retrying a failed post is done in the JamFrame app.
 
 ## Scheduled posts and drafts
 
 - `list_social_posts` lists the workspace's posts, newest first, with the start of each caption, its time and each account's status. Use `status`: `queue` for what is still to go out, `drafts`, `published`, `attention` for posts with a problem, or `canceled`.
+- `update_social_post` changes a scheduled post or a draft: send the `postId` and only what should be different (`scheduledAt`, `caption`, `accountIds`, the `modifications` of its template). The rest stays. Read the post with `get_social_post` first. To schedule a draft, send `draft: false` with a `scheduledAt`. `publishNow: true` sends a post right away, which can't be taken back: get the user's OK.
 - `cancel_social_post` with the `postId` stops a scheduled, queued or draft post. It can't be undone, so name the post (caption, time and accounts) and get the user's OK first. In a post that is going out now, only the accounts that haven't started are canceled. A published post can't be taken back.
 
 ## How posts did
