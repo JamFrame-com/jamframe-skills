@@ -38,6 +38,7 @@ First pick the tool:
 2. Send everything the user asked for in one `update_template_layers` call. `changes` is a list, made in order: `{"action": "update", "layerId": "…", "set": {"content": "Winter sale", "color": "#e11d48"}}`. The other actions are `add`, `delete`, `reorder` and `page` (a page's background, name and video settings).
    - Change only what was asked. Colours are hex. A picture's `src` is the `url` of a file in the brand library (`list_brand_assets`, or upload it first).
    - A table's `rows` and `columns` replace all of them, so send every one that should stay.
+   - To style some of the words in a text (one word red, a bigger price, a line through the old one), set `styledWords`: `[{"text": "50%", "color": "#e11d48", "fontWeight": 700}]`. Each entry adds to the style its words have; `null` takes one off. Keep the text in one layer, without HTML tags in `content`. For words that change with every render, put a variable in the text and style that, by its name with the double braces.
    - Leave `paramKey` alone, and don't delete a layer that has one, unless the user asks: renders that fill it by that key would stop working.
 3. It is all or nothing: if one change can't be made, nothing is saved and the error says why. Fix that change and send all of them again.
 4. It saves over the workspace template (the design from before stays in the template's version history in the app). Pass `saveAsCopy: true` to keep the original as it is. A library template is always saved as a copy: use the new `id` in the answer from then on.
