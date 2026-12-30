@@ -1,6 +1,6 @@
 ---
 name: render-templates
-description: Render JamFrame templates into images, carousels, PDFs or MP4 videos. Use when the user wants to find one of their JamFrame templates (or a template-library design), see which values it takes, fill it with their text, photos or brand assets, render it once or for every name or product on a list, set up the brand library from a website, follow a video render, or check render credits and past renders.
+description: Render JamFrame templates into images, carousels, PDFs or MP4 videos. Use when the user wants to find one of their JamFrame templates (or a template-library design), see which values it takes, fill it with their text, photos or brand assets, check that long texts fit, render it once or for every name or product on a list, get a public image link (a dynamic URL) for a template, set up the brand library from a website, follow a video render, or check render credits and past renders.
 license: MIT
 compatibility: Needs the JamFrame MCP server (https://app.jamframe.com/mcp) connected to the agent.
 metadata:
@@ -30,6 +30,10 @@ JamFrame renders designs the user made once (templates) with new values. Every t
 - `warnings` lists keys that match nothing; mention them so the user can fix a typo. It also lists a text that is too long for its box (cut off, or drawn smaller than the layer's `minFontSize`), with about how many characters fit: tell the user, and shorten that text before the next render.
 - Give the user the URLs and the credits used.
 
+## Check before rendering
+
+`check_template` looks a template over without rendering it, and uses no credits: text that doesn't fit its box, texts that overlap, faint text, missing files and unknown keys. Pass `modifications` to try values, or up to 100 `rows` to check a whole list. Use it before a batch or a large render, and when the user asks whether something fits. Tell the user which rows have a problem and suggest a shorter text. It works out the text's size without drawing it, so a close call can still go either way: render one to be sure.
+
 ## Many at once
 
 For one file per person, product or date (certificates, name tags, price cards), call `render_template_batch` once instead of `render_template` again and again: `rows` has an entry per file with its `modifications` and a `name`, and `modifications` beside it holds what is the same in all of them.
@@ -53,9 +57,19 @@ An MP4 that takes more than about a minute comes back with `status` `queued` or 
 
 - `list_brand_assets` lists logos and images, videos, audio, fonts and brand colours. Filter with `kind` or `tag` (for example `logo`, `brand-color`, or a website domain), or search with `query`.
 - Use an image URL as an image parameter's value, a video URL for a video parameter, an audio URL as `audio`, a colour's `hex` as a `.color` (text) or `.fill` (shape) override, and a font's `family` as `.fontFamily`.
-- `import_brand_from_website` fills the library from the user's own website: logos, main colours and fonts. Offer it when the library is empty and the user has a website, then show what it found.
+- `import_brand_from_website` fills the library from the user's own website: logos, main colours and fonts. Offer it when the library is empty and the user has a website, then show what it found. With `preview: true` it only shows what it would add.
+- `undo_brand_import` takes the latest import from a website back. Show the user the list with `preview: true` and get their OK first. What is still in use stays (`kept`), and so does what the user added by hand.
 - `upload_brand_asset_from_url` adds a public file to the library, and `add_brand_color` a colour. Only use them when the user asks to add one.
 - `update_brand_asset` renames or retags a file or colour. `delete_brand_asset` deletes one for good: get the user's OK first. If something still uses it, the answer says what: tell the user, and pass `evenIfInUse: true` only when they still want it gone.
+
+## Dynamic URLs
+
+A dynamic URL is a public image link: whoever opens it gets the template rendered with the values in the link, for emails, web pages and sheets.
+
+- `get_dynamic_url` shows whether a template has one, its credit cap and what it has used.
+- `set_dynamic_url` makes one, or changes it. Say this before making one: anyone who has the link can use it, and each new picture spends render credits, up to `creditCap` (100 for a new link). Then get the user's OK. Values go in the link URL-encoded: `….png?title=Hello%20Ana`.
+- `enabled: false` turns the link off for a while. `newLink: true` replaces it, and the old address stops working everywhere. `delete_dynamic_url` deletes it for good. Get the user's OK for each.
+- It works for the workspace's own templates. For a library design, copy it first with `duplicate_template`.
 
 ## Credits and history
 

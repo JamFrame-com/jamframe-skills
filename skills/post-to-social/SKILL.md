@@ -1,6 +1,6 @@
 ---
 name: post-to-social
-description: Post JamFrame renders to the user's connected social accounts (LinkedIn, Bluesky, Instagram, Facebook Pages, Threads, YouTube, X and Pinterest directly, and TikTok and more through Buffer), now, at a set time or as a draft, check each account's result, list, change or cancel posts that haven't gone out, and report how posts performed. Use when the user asks to publish, schedule or draft a social post with a JamFrame template, render or media URLs, to see, move, change or cancel scheduled posts, or asks how their posts did.
+description: Post JamFrame renders to the user's connected social accounts (LinkedIn, Bluesky, Instagram, Facebook Pages, Threads, YouTube, X and Pinterest directly, and TikTok and more through Buffer), now, at a set time or as a draft, check each account's result, list, change or cancel posts that haven't gone out, and report how posts performed, together or one by one. Use when the user asks to publish, schedule or draft a social post with a JamFrame template, render or media URLs, to see, move, change or cancel scheduled posts, or asks how their posts did.
 license: MIT
 compatibility: Needs the JamFrame MCP server (https://app.jamframe.com/mcp) connected to the agent.
 metadata:
@@ -41,3 +41,5 @@ Posting is asynchronous. `get_social_post` with the `postId` shows each account 
 ## How posts did
 
 `get_social_analytics` gives totals for a date range (28 days up to today by default): impressions or views, reach, likes, comments, shares, saves, clicks and engagement, each with the change against the previous period. `include: ["daily"]` adds one row per day; the default `insights` add the top posts (with links), the best weekday and hour to post, and a per-platform comparison. Filter with `platform` or `accountIds`. A `null` metric means the platform doesn't report it, not zero. The range is limited to the plan's history.
+
+`get_social_post_analytics` gives the numbers of one post, by `postId` (from `list_social_posts`) or by its `permalink`: totals per account, what it gained each day, and `usualForThisAccount`, the averages of the account's other recent posts. Compare with those instead of guessing what is good. A `note` says why there are no numbers, for example because the post is new.

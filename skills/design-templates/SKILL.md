@@ -1,6 +1,6 @@
 ---
 name: design-templates
-description: Design a new JamFrame template from a description with JamFrame's AI design agent, using the workspace's brand colours, fonts and logo, or change an existing one, with small changes (a text, colour, font, picture, size or position) made directly and a restyle or resize made by the design agent. Use when the user wants a new template (a social post, carousel, story, thumbnail, document or animated video) or wants a saved one edited, restyled, resized, rewritten, extended with slides or animated, or wants templates copied, renamed, put in folders or deleted.
+description: Design a new JamFrame template from a description with JamFrame's AI design agent, using the workspace's brand colours, fonts and logo, or change an existing one, with small changes (a text, colour, font, picture, size or position) made directly and a restyle or resize made by the design agent. Use when the user wants a new template (a social post, carousel, story, thumbnail, document or animated video) or wants a saved one edited, restyled, resized, rewritten, extended with slides or animated, wants to go back to an earlier version of one, or wants templates copied, renamed, put in folders or deleted.
 license: MIT
 compatibility: Needs the JamFrame MCP server (https://app.jamframe.com/mcp) connected to the agent.
 metadata:
@@ -41,8 +41,8 @@ First pick the tool:
    - To style some of the words in a text (one word red, a bigger price, a line through the old one), set `styledWords`: `[{"text": "50%", "color": "#e11d48", "fontWeight": 700}]`. Each entry adds to the style its words have; `null` takes one off. Keep the text in one layer, without HTML tags in `content`. For words that change with every render, put a variable in the text and style that, by its name with the double braces.
    - Leave `paramKey` alone, and don't delete a layer that has one, unless the user asks: renders that fill it by that key would stop working.
 3. It is all or nothing: if one change can't be made, nothing is saved and the error says why. Fix that change and send all of them again.
-4. It saves over the workspace template (the design from before stays in the template's version history in the app). Pass `saveAsCopy: true` to keep the original as it is. A library template is always saved as a copy: use the new `id` in the answer from then on.
-5. Read `notes`: they say what is worth a look, such as a text that probably no longer fits. Fix it or tell the user. To show the result, render it (render credits).
+4. It saves over the workspace template (the design from before is kept as a version: see below). Pass `saveAsCopy: true` to keep the original as it is. A library template is always saved as a copy: use the new `id` in the answer from then on.
+5. Read `notes`: they say what is worth a look, such as a text that probably no longer fits. Fix it or tell the user. `check_template` looks the whole template over, without credits. To show the result, render it (render credits).
 
 ### Bigger changes: edit_template
 
@@ -50,10 +50,20 @@ First pick the tool:
 - It saves over the workspace template. Unless the user clearly wants the original replaced, confirm first or pass `saveAsCopy: true`. Library templates are always saved as a copy.
 - It takes 10–30 AI credits. Parameter keys stay the same unless the instruction is about them.
 
+## Go back to an earlier version
+
+Every change to a template keeps the design from before as a version.
+
+- `list_template_versions` lists them, newest first, with the time, who saved it and its name if it has one.
+- `restore_template_version` makes one the design again. Say which one it is (its time or name) and get the user's OK first: later renders, workflows and forms use it. The design it replaces is kept too, so this can be undone the same way.
+- `save_template_version` keeps the design as it is now under a name, for example before a big change.
+- Library templates have no versions.
+
 ## Copy, rename, file and delete
 
 - `duplicate_template` copies a template, the user's own or a library one.
 - `update_template_details` renames one of the workspace's templates or moves it to a `folder` by name (`null` takes it out; `createFolder: true` makes a new folder).
+- `list_template_folders` lists the folders, and `rename_template_folder` renames one. `delete_template_folder` deletes a folder and keeps its templates: get the user's OK first.
 - `delete_template` deletes one for good, with its versions and public links. Name the template and get the user's OK first. If something still uses it, the answer says what: tell the user, and pass `evenIfInUse: true` only when they still want it gone.
 
 ## What these tools don't do
