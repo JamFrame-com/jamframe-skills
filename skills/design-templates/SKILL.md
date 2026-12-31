@@ -10,7 +10,7 @@ metadata:
 
 # Design templates with JamFrame
 
-JamFrame's design agent lays out text, shapes and the user's own images (brand logo, brand images, a reference image) into a template, and saves it in the workspace. It doesn't generate pictures, video or audio: photo slots get a stand-in image that the user fills in when rendering.
+JamFrame's design agent lays out text, shapes and the user's own images (brand logo, brand images, a reference image) into a template, and saves it in the workspace. Where a photo fits it uses a free stock photo from Unsplash, or a stand-in image, for example for the user's own product or for a person who is quoted. It doesn't generate pictures, video or audio. Rendering can fill every photo slot with the user's own picture.
 
 ## Design a new template
 
@@ -20,7 +20,8 @@ JamFrame's design agent lays out text, shapes and the user's own images (brand l
    - `brand`: the workspace's brand library is used by default (empty? `import_brand_from_website` fills it from the user's own website); pass `false` for none, or explicit `colors`, `fonts` and `logo`.
    - `referenceImageUrl`: a public image to recreate or take inspiration from, only when the user gives one.
 2. It takes 15–30 AI credits and up to about 100 seconds. If the answer has a `jobId` instead of a template, call `generate_template` again with only that `jobId`.
-3. Tell the user the template's name, its parameters (the values they can change when rendering), the AI credits used, and the editor link. To get files, render it with `render_template`.
+3. If the user wants no stock photos, say so in the `prompt`. When the design has some, `message` ends with the photographers' names: pass them on to the user.
+4. Tell the user the template's name, its parameters (the values they can change when rendering), the AI credits used, and the editor link. To get files, render it with `render_template`.
 
 ## Make a template yourself, without AI credits
 
@@ -32,6 +33,18 @@ JamFrame's design agent lays out text, shapes and the user's own images (brand l
    - Give every layer that should change per render a `paramKey`. An image with `src: "placeholder"` is an empty photo slot.
 3. If one layer can't be made, nothing is saved and the error names it: fix it and send everything again.
 4. Read `notes`, then look at the result with `render_template` (render credits) and fix what is off with `update_template_layers`.
+
+## Use a stock photo
+
+For a photo the user doesn't have: a place, food, nature, things, people at work. No credits.
+
+1. First ask for, or look in `list_brand_assets` for, the user's own picture when it is about their product, shop, work or team. A stock photo must not pass for those, and a stranger must not seem to be a customer who recommends them.
+2. `search_photos` with a few plain words, best in English, and the `shape` of the slot. Choose by what each photo shows; when a numbered picture of them all follows, look at it. Leave room for the text. `page` has more.
+3. `add_photo` with the chosen `id` puts it in the brand library and returns its `url` and `credit`. Only add a photo you will use.
+4. Use the `url` as `src` or `backgroundImage` in `create_template` or `update_template_layers`, or for one render in `render_template`. Put a half-transparent shape between a photo and text on it.
+5. Tell the user the `credit`, and suggest naming the photographer when they publish.
+
+`remove_background` and other AI changes don't work on stock photos.
 
 ## Turn a Canva design into a template
 
@@ -54,7 +67,7 @@ First pick the tool:
 
 1. `get_template_layers` with the `templateId` lists each page's layers, bottom to top, with their `id` and settings. Find the layer by its text, name or type. If several could match, ask.
 2. Send everything the user asked for in one `update_template_layers` call. `changes` is a list, made in order: `{"action": "update", "layerId": "…", "set": {"content": "Winter sale", "color": "#e11d48"}}`. The other actions are `add`, `delete`, `reorder` and `page` (a page's background, name and video settings).
-   - Change only what was asked. Colours are hex. A picture's `src` is the `url` of a file in the brand library (`list_brand_assets`, or upload it first).
+   - Change only what was asked. Colours are hex. A picture's `src` is the `url` of a file in the brand library (`list_brand_assets`; upload it first, or add a stock photo with `add_photo`).
    - A table's `rows` and `columns` replace all of them, so send every one that should stay.
    - To style some of the words in a text (one word red, a bigger price, a line through the old one), set `styledWords`: `[{"text": "50%", "color": "#e11d48", "fontWeight": 700}]`. Each entry adds to the style its words have; `null` takes one off. Keep the text in one layer, without HTML tags in `content`. For words that change with every render, put a variable in the text and style that, by its name with the double braces.
    - Leave `paramKey` alone, and don't delete a layer that has one, unless the user asks: renders that fill it by that key would stop working.
@@ -98,4 +111,4 @@ Every change to a template keeps the design from before as a version.
 ## What these tools don't do
 
 - They don't change plans and billing; the user does that in the JamFrame app.
-- They don't make photos or illustrations from a prompt. When the user only wants a picture, don't call them. If they want a post or banner around a picture, offer a design with a photo slot they can fill.
+- They don't make photos or illustrations from a prompt. When the user only wants a picture, don't call them. If they want a post or banner around a picture, offer a design with a photo slot they can fill, with their own picture or a stock photo (`search_photos`, then `add_photo`).
