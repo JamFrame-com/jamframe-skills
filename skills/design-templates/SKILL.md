@@ -1,6 +1,6 @@
 ---
 name: design-templates
-description: Design a new JamFrame template from a description with JamFrame's AI design agent, using the workspace's brand colours, fonts and logo, or change an existing one, with small changes (a text, colour, font, picture, size or position) made directly and a restyle or resize made by the design agent. Use when the user wants a new template (a social post, carousel, story, thumbnail, document or animated video) or wants a saved one edited, restyled, resized, rewritten, extended with slides or animated, wants to go back to an earlier version of one, or wants templates copied, renamed, put in folders or deleted.
+description: Design a new JamFrame template from a description with JamFrame's AI design agent, using the workspace's brand colours, fonts and logo, place the layers of a new one yourself without AI credits, or change an existing one, with small changes (a text, colour, font, picture, size, position or its pages) made directly and a restyle made by the design agent. Use when the user wants a new template (a social post, carousel, story, thumbnail, document or animated video) or wants a saved one edited, restyled, resized, rewritten, extended with slides or animated, wants a Canva design turned into a template, wants to go back to an earlier version of one, or wants templates copied, renamed, put in folders or deleted.
 license: MIT
 compatibility: Needs the JamFrame MCP server (https://app.jamframe.com/mcp) connected to the agent.
 metadata:
@@ -22,6 +22,23 @@ JamFrame's design agent lays out text, shapes and the user's own images (brand l
 2. It takes 15–30 AI credits and up to about 100 seconds. If the answer has a `jobId` instead of a template, call `generate_template` again with only that `jobId`.
 3. Tell the user the template's name, its parameters (the values they can change when rendering), the AI credits used, and the editor link. To get files, render it with `render_template`.
 
+## Make a template yourself, without AI credits
+
+`create_template` makes a template from the layers you give it. Use it when the user wants to save AI credits, or wants a simple or exactly described layout. For a design worked out for them, use `generate_template`.
+
+1. Plan the page first: its `size`, a margin (about 7% of the width), one clear heading, two or three colours and one or two fonts. Take the user's own from `list_brand_assets`.
+2. Send `name`, `size` and `pages`. Each page has a `set` (its `backgroundColor` or `backgroundImage`) and `layers`, bottom to top: `{"type": "text", "set": {"content": "Summer sale", "x": 80, "y": 120, "width": 920, "fontSize": 96, "fontWeight": 700, "color": "#1f2937", "paramKey": "title"}}`. `set` takes the same properties as in `update_template_layers`.
+   - A text needs `content`, `x`, `y`, `width` and `fontSize`; its height follows from the text. Other layers need `x`, `y`, `width` and `height`.
+   - Give every layer that should change per render a `paramKey`. An image with `src: "placeholder"` is an empty photo slot.
+3. If one layer can't be made, nothing is saved and the error names it: fix it and send everything again.
+4. Read `notes`, then look at the result with `render_template` (render credits) and fix what is off with `update_template_layers`.
+
+## Turn a Canva design into a template
+
+1. Ask for the design's public view link: in Canva, **Share**, "Anyone with the link", "Can view", **Copy link**. Only import a design the user made or may use.
+2. `import_canva_design` with that `url` takes about a minute. If the answer still says `queued` or `running`, call `get_canva_import` with its `importId`.
+3. Tell the user which values they can change, and what `warnings` says: which fonts were replaced, and what couldn't be read. The plan limits how many imports there are a month; a failed one doesn't count.
+
 ## Change a template
 
 First pick the tool:
@@ -30,7 +47,8 @@ First pick the tool:
 | --- | --- | --- |
 | New values in one file, with the template left as it is | `render_template` with `modifications` (the render-templates skill) | none |
 | A change you can name yourself: a text, colour, font, picture, size or position, a table's rows, a layer added, hidden or deleted | `get_template_layers`, then `update_template_layers` | none |
-| A design decision: a restyle, another page size, more slides, an animation | `edit_template` | 10–30 |
+| Pages: add, copy, move or delete one, or another size for all of them | `update_template_pages` | none |
+| A design decision: a restyle, new slides with new content, an animation | `edit_template` | 10–30 |
 
 ### Small changes: update_template_layers
 
@@ -44,11 +62,22 @@ First pick the tool:
 4. It saves over the workspace template (the design from before is kept as a version: see below). Pass `saveAsCopy: true` to keep the original as it is. A library template is always saved as a copy: use the new `id` in the answer from then on.
 5. Read `notes`: they say what is worth a look, such as a text that probably no longer fits. Fix it or tell the user. `check_template` looks the whole template over, without credits. To show the result, render it (render credits).
 
+### Pages: update_template_pages
+
+- `changes` is a list, made in order: `{"action": "copy", "page": 2, "position": 5}`. The actions are `add` (an empty page), `copy`, `move`, `delete` and `resize` (`{"action": "resize", "size": "instagram-story"}`, every page unless `page` names one). Page numbers count as the changes before left them.
+- To add a slide in the same style, copy one, then change its texts with `update_template_layers`: the answer lists the copy's new layer ids.
+- `resize` lays the layers out again for the new shape. For one render in another size, leave the template alone and pass `size` to `render_template`.
+- Render requests and workflows name pages by number (`page2@title`). If the template is in use, tell the user that adding, moving or deleting pages changes which page they fill. Name the page and get the user's OK before you delete one.
+
 ### Bigger changes: edit_template
 
 - Call `edit_template` with the `templateId` and an `instruction` ("restyle it in our brand colours", "turn it into a 5-slide carousel", "animate it as a video"). `page` says which page the instruction is about.
 - It saves over the workspace template. Unless the user clearly wants the original replaced, confirm first or pass `saveAsCopy: true`. Library templates are always saved as a copy.
 - It takes 10–30 AI credits. Parameter keys stay the same unless the instruction is about them.
+
+## Remove a picture's background
+
+If `remove_background` is among your tools (not every app has it), it cuts the subject out of a photo, by its `assetId` or a public `imageUrl`, and adds the result to the brand library as a transparent PNG. It takes 1 AI credit; the original stays. Put the new picture's `url` in the template with `update_template_layers`, or in one render with `render_template`.
 
 ## Go back to an earlier version
 

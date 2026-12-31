@@ -1,6 +1,6 @@
 ---
 name: post-to-social
-description: Post JamFrame renders to the user's connected social accounts (LinkedIn, Bluesky, Instagram, Facebook Pages, Threads, YouTube, X and Pinterest directly, and TikTok and more through Buffer), now, at a set time or as a draft, check each account's result, list, change or cancel posts that haven't gone out, and report how posts performed, together or one by one. Use when the user asks to publish, schedule or draft a social post with a JamFrame template, render or media URLs, to see, move, change or cancel scheduled posts, or asks how their posts did.
+description: Post JamFrame renders to the user's connected social accounts (LinkedIn, Bluesky, Instagram, Facebook Pages, Threads, YouTube, X and Pinterest directly, and TikTok and more through Buffer), now, at a set time or as a draft, check each account's result, list, change or cancel posts that haven't gone out, try a failed one again, and report how posts performed, together or one by one. Use when the user asks to publish, schedule or draft a social post with a JamFrame template, render or media URLs, to see, move, change or cancel scheduled posts, or asks how their posts did.
 license: MIT
 compatibility: Needs the JamFrame MCP server (https://app.jamframe.com/mcp) connected to the agent.
 metadata:
@@ -30,7 +30,9 @@ JamFrame posts to social accounts the user connected in the JamFrame app. These 
 
 ## After posting
 
-Posting is asynchronous. `get_social_post` with the `postId` shows each account as `queued`, `rendering`, `publishing`, `published` (with its link) or `failed` (with the reason). One account failing doesn't stop the others. Retrying a failed post is done in the JamFrame app.
+Posting is asynchronous. `get_social_post` with the `postId` shows each account as `queued`, `rendering`, `publishing`, `published` (with its link) or `failed` (with the reason). One account failing doesn't stop the others.
+
+`retry_social_post` sends a post again to the accounts it failed on (or to one, with `accountId`). Accounts that have it already are left alone. Fix the reason first: an account that needs reconnecting is reconnected in the JamFrame app, and a caption or picture that doesn't fit needs a new post. Get the user's OK, because this posts publicly. If the answer says the platform didn't confirm the last try, the post may be there already: ask the user to look at the account, and pass `evenIfUnconfirmed: true` only when they say it isn't.
 
 ## Scheduled posts and drafts
 

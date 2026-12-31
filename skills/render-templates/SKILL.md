@@ -1,6 +1,6 @@
 ---
 name: render-templates
-description: Render JamFrame templates into images, carousels, PDFs or MP4 videos. Use when the user wants to find one of their JamFrame templates (or a template-library design), see which values it takes, fill it with their text, photos or brand assets, check that long texts fit, render it once or for every name or product on a list, get a public image link (a dynamic URL) for a template, set up the brand library from a website, follow a video render, or check render credits and past renders.
+description: Render JamFrame templates into images, carousels, PDFs or MP4 videos. Use when the user wants to find one of their JamFrame templates (or a template-library design), see which values it takes, fill it with their text, photos or brand assets, check that long texts fit, render it once or for every name or product on a list, get a public image link (a dynamic URL) or a public form for a template, set up the brand library from a website, follow or cancel a video render, delete a render's files, or check render credits and past renders.
 license: MIT
 compatibility: Needs the JamFrame MCP server (https://app.jamframe.com/mcp) connected to the agent.
 metadata:
@@ -53,6 +53,8 @@ An MP4 that takes more than about a minute comes back with `status` `queued` or 
 - Still `queued` or `running` after three calls: tell the user the video is still rendering, give them the render log link from the `note`, and say they can ask you to check again in a minute or two.
 - Any other status: tell the user what it says instead of checking again.
 
+`cancel_render_job` cancels a job that is still `queued`, and nothing is charged. One that has started can't be canceled.
+
 ## Brand assets
 
 - `list_brand_assets` lists logos and images, videos, audio, fonts and brand colours. Filter with `kind` or `tag` (for example `logo`, `brand-color`, or a website domain), or search with `query`.
@@ -71,11 +73,22 @@ A dynamic URL is a public image link: whoever opens it gets the template rendere
 - `enabled: false` turns the link off for a while. `newLink: true` replaces it, and the old address stops working everywhere. `delete_dynamic_url` deletes it for good. Get the user's OK for each.
 - It works for the workspace's own templates. For a library design, copy it first with `duplicate_template`.
 
+## Forms
+
+A form is a public web page where anyone with its link fills in a template (their name, a photo) and downloads the result, without an account.
+
+- `list_forms` lists them, with their credit cap and submissions; with `templateId` or `formId` also their fields.
+- `set_form` with a `templateId` makes one, and with a `formId` changes one. Say this before making one: anyone who has the link can use it, and each submission spends render credits, up to `creditCap` (100 for a new form). Then get the user's OK.
+- `fields` names the fields to change by their parameter `key`: `label`, `help`, `required`, `input`, `position`. `hideOtherFields: true` shows only those; the rest stays as in the template.
+- `enabled: false` closes it for a while. `newLink: true` replaces the link, and the old one stops working everywhere. `delete_form` deletes it for good, with what visitors uploaded. Get the user's OK for each.
+- It works for the workspace's own templates. For a library design, copy it first with `duplicate_template`.
+
 ## Credits and history
 
 - Each image or PDF page uses 1 render credit and each second of video 1 credit. Before a large render (many pages or a long video), say what it will cost.
 - `get_workspace_status` gives the plan and `remaining` credits (`null` means no limit) and when the period ends.
 - `list_renders` lists past renders with their files, newest first; filter by `status` or `templateId`.
+- `delete_render_files` deletes the files of one render for good, for example one with a wrong name: the links to them stop working, wherever they were sent. A dynamic or signed URL draws the picture again when somebody opens it, so change or turn that off too. Name the render and get the user's OK first. Copies already downloaded or posted stay.
 
 ## What these tools don't do
 
